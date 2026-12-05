@@ -77,7 +77,7 @@
       <p>Fetch and run <a href="#downloads"><code>bootstrap-remote.sh</code></a> from this site:</p>
 <pre><code>wget __SITE__/scripts/bootstrap-remote.sh
 bash bootstrap-remote.sh</code></pre>
-      <p>It installs the SSH server, opens SSH in the firewall, installs Tailscale and runs <code>tailscale up</code>. A sign-in URL appears — open it and sign in with the same account. When it finishes it prints the exact <code>ssh …</code> line, with the <code>100.x.x.x</code> address.</p>
+      <p>It installs the SSH server, Tailscale and xrdp (Remote Desktop), turns the firewall on (SSH plus RDP restricted to the Tailscale interface), and runs <code>tailscale up</code>. A sign-in URL appears — open it and sign in with the same account. When it finishes it prints the exact <code>ssh …</code> line and the RDP address, using <code>100.x.x.x</code>. From Windows, connect with Remote Desktop to that address for a private desktop session.</p>
       <p><em>Prefer to type it by hand?</em></p>
 <pre><code>sudo apt update &amp;&amp; sudo apt install -y openssh-server ufw curl
 sudo ufw allow OpenSSH
@@ -344,7 +344,7 @@ sudo tlp-stat -s</code></pre>
         <li>
           <div>
             <div class="file">bootstrap-remote.sh</div>
-            <p class="desc">Run first, at the laptop's keyboard. Installs SSH, opens it in the firewall, and sets up Tailscale so you can take over from your admin PC at a fixed <code>100.x.x.x</code> address (same on Wi-Fi or remote). Use <code>--no-tailscale</code> for LAN-only. Safe to re-run.</p>
+            <p class="desc">Run first, at the laptop's keyboard. Installs SSH, Tailscale and xrdp (Remote Desktop), turns the firewall ON with only SSH and (Tailscale-only) RDP open, so you can take over from your admin PC at a fixed <code>100.x.x.x</code> address. Flags: <code>--no-xrdp</code>, <code>--no-tailscale</code>. Safe to re-run.</p>
           </div>
           <div class="btn-row">
             <a class="btn" href="scripts/bootstrap-remote.sh" download>Download</a>
