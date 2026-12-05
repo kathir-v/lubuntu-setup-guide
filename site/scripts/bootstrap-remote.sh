@@ -15,6 +15,10 @@
 #   bash bootstrap-remote.sh --no-xrdp       # skip Remote Desktop
 #   bash bootstrap-remote.sh --no-tailscale  # SSH + xrdp on the LAN only (no Tailscale)
 #
+# Tailscale sign-in: by default a browser opens. To register with an auth key
+# instead, set TS_AUTHKEY first (TS_AUTHKEY=tskey-... bash bootstrap-remote.sh)
+# or paste it at the hidden prompt. Never hard-code or publish an auth key.
+#
 # Run as your normal user (it asks for sudo). Do NOT run with sudo.
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
@@ -25,7 +29,7 @@ for a in "$@"; do
   case "$a" in
     --no-tailscale) WITH_TS=0 ;;
     --no-xrdp)      WITH_XRDP=0 ;;
-    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $a (use --help)"; exit 1 ;;
   esac
 done
@@ -73,9 +77,26 @@ sudo ufw status verbose
 if (( WITH_TS )); then
   echo
   echo "==> Connecting this machine to your tailnet"
-  echo "    A sign-in URL will appear (or a browser opens). Sign in with the SAME"
-  echo "    Tailscale account your admin PC uses, then come back here."
-  sudo tailscale up
+  # Auth key: from the TS_AUTHKEY environment variable, else a hidden prompt.
+  # Leave it blank to sign in with a browser instead. NEVER hard-code a key here
+  # or publish one — it lets any machine join your tailnet.
+  AUTHKEY="${TS_AUTHKEY:-}"
+  if [[ -z "$AUTHKEY" ]]; then
+    echo "    Paste a Tailscale auth key to register automatically (for a PERMANENT"
+    echo "    machine use a single-use, NON-ephemeral key), or just press Enter to get"
+    echo "    a sign-in URL you can open in your admin PC's browser."
+    read -rsp "    Auth key (hidden, or Enter for URL sign-in): " AUTHKEY < /dev/tty || true; echo
+  fi
+  if [[ -n "$AUTHKEY" ]]; then
+    sudo tailscale up --auth-key="$AUTHKEY"
+  else
+    echo "    A sign-in URL will appear below. Open it in a browser on your ADMIN PC"
+    echo "    (already signed in to Tailscale) and approve — this machine needs no browser."
+    echo "    Afterwards, 'Disable key expiry' on this device in the admin console so it"
+    echo "    stays in your tailnet permanently."
+    sudo tailscale up
+  fi
+  unset AUTHKEY TS_AUTHKEY
 fi
 
 echo

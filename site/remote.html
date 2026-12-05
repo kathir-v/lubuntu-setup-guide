@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta name="description" content="One command to set up a fresh Lubuntu machine for remote access.">
+  <title>Set up this machine</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+<div class="layout">
+  <main>
+  <div class="content">
+
+    <header class="hero">
+      <h1>Set up this machine</h1>
+      <p>Run this at the keyboard of the freshly installed Lubuntu machine. It downloads the bootstrap script, checks it, and runs it — setting up SSH, Tailscale, Remote Desktop and the firewall so you can take over from your admin PC.</p>
+    </header>
+
+    <section class="step" id="run">
+      <h2>1. Copy &amp; run</h2>
+      <p>Click <strong>Copy</strong>, then paste into a terminal (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>):</p>
+<pre data-label="run at the keyboard"><code>cd ~
+wget __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS && bash bootstrap-remote.sh</code></pre>
+      <p>By default it prints a Tailscale <strong>sign-in URL</strong> — open that in a browser on your admin PC (already signed in to Tailscale) and approve. This machine needs no browser of its own, and the device is added permanently. When it finishes it prints the <code>ssh</code> and Remote Desktop address to use.</p>
+    </section>
+
+    <section class="step" id="unattended">
+      <h2>2. Register without a browser (optional)</h2>
+      <p>To join Tailscale automatically with an <strong>auth key</strong> instead of the browser sign-in, paste your key at this hidden prompt <em>first</em>, then run the command above. The key is typed by you here — it is <strong>never</strong> stored on this page.</p>
+<pre data-label="type your key (hidden)"><code>read -rsp 'Tailscale auth key: ' TS_AUTHKEY; export TS_AUTHKEY; echo</code></pre>
+      <div class="callout warn">
+        <strong>Keep the key secret</strong>
+        <p>Use a single-use key from the Tailscale admin console and never paste it into a public page or commit it; revoke it if it leaks. For a machine you want to keep, make the key <strong>non-ephemeral</strong> (ephemeral nodes are auto-removed when offline), then "Disable key expiry" on the device afterwards. If you'd rather not handle a key at all, just press Enter for the sign-in URL and approve it from your admin PC.</p>
+      </div>
+    </section>
+
+    <footer><a href="index.html">Full setup guide</a> · <a href="scripts/bootstrap-remote.sh" target="_blank" rel="noopener">view the script</a></footer>
+  </div>
+  </main>
+</div>
+</body>
+</html>
