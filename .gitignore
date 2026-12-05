@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Never commit secrets
+.env
+*.pem
+*.key
+
+# Admin-only scripts live in a separate PRIVATE repo — never publish them here.
+# (Safety net: even if the file is present locally, it is never pushed/served.)
+site/scripts/post-install-essentials.sh
+site/scripts/*hardening*
+site/scripts/*admin*

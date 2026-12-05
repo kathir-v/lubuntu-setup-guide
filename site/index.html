@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta name="description" content="Step-by-step post-install checklist for Lubuntu 26.04 LTS with copy-ready commands and downloadable setup scripts.">
+  <title>Lubuntu 26.04 LTS: Post-Install Guide</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ===================== Sidebar (TOC is generated from the sections) ===================== -->
+  <aside class="sidebar">
+    <p class="brand">Lubuntu 26.04 Setup</p>
+    <p class="brand-sub">Post-install guide · v3</p>
+    <button class="toc-toggle" type="button" aria-expanded="false">Contents</button>
+    <nav class="toc" aria-label="Contents">
+      <ol id="toc-list"></ol>
+    </nav>
+  </aside>
+
+  <main>
+  <div class="content">
+
+    <header class="hero">
+      <h1>Lubuntu 26.04 LTS: Post-Install Guide</h1>
+      <p>Steps to run in order after a fresh install. Click <strong>Copy</strong> on any block, then paste it into the terminal with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.</p>
+      <div class="meta">
+        <span class="badge essential">Essential</span>
+        <span class="badge optional">Optional</span>
+        <span class="badge hw">Hardware-specific</span>
+        <span class="badge new">Added</span>
+        <span class="badge draft">Draft</span>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         HOW TO EDIT: each <section class="step"> is self-contained.
+         To reorder, move the whole block. Numbers and the sidebar update automatically.
+         ===================================================================== -->
+
+    <!-- ===== Before you start ===== -->
+    <section class="step" id="before">
+      <h2 data-toc="Before you start">Before you start</h2>
+      <p>This guide is for <strong>Lubuntu 26.04 LTS "Resolute Raccoon"</strong> (LXQt 2.3, supported until April 2029). Most steps also work on Ubuntu 26.04 and other flavours. Lubuntu's desktop is already close to Windows (bottom panel + a Start-style "Fancy Menu"), so there's little to tweak.</p>
+      <ul>
+        <li>Open a terminal: <strong>QTerminal</strong> from the menu (Fancy Menu → System Tools → QTerminal).</li>
+        <li>Paste in the terminal: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (plain <kbd>Ctrl</kbd>+<kbd>V</kbd> does not work).</li>
+        <li><code>sudo</code> asks for <em>your</em> password. Nothing appears on screen while you type it.</li>
+      </ul>
+      <table>
+        <thead><tr><th>Installing on…</th><th>Skip these steps</th></tr></thead>
+        <tbody>
+          <tr><td>A real laptop</td><td>None</td></tr>
+          <tr><td>A real desktop PC</td><td>Battery life (TLP)</td></tr>
+          <tr><td>VirtualBox / VM</td><td>GPU drivers, firmware, battery life. Install Guest Additions instead (see Drivers).</td></tr>
+        </tbody>
+      </table>
+      <div class="callout ok">
+        <strong>Fast path</strong>
+        <p>Almost everything below is bundled in <a href="#downloads"><code>post-install-essentials.sh</code></a>. Run it with <code>--step</code> to pause after each stage and check the result before moving on. Developer setup is the one part left out of the script (it's personal config).</p>
+      </div>
+    </section>
+
+    <!-- ===== Remote access ===== -->
+    <section class="step" id="remote">
+      <h2 data-toc="Run it remotely (SSH)">Run it remotely (SSH + Tailscale) <span class="badge new">Added</span></h2>
+      <p>You don't have to sit at the laptop. Do a one-time setup at its keyboard, then drive everything from your admin PC over SSH. We use <strong>Tailscale</strong> — a private network that gives the laptop a fixed <code>100.x.x.x</code> address that works the same on your own Wi-Fi or at a remote site, with no router configuration.</p>
+      <div class="callout">
+        <strong>One-time, on your admin PC</strong>
+        <p>Install Tailscale from <code>tailscale.com/download</code> and sign in. The laptop joins the same account in step 1.</p>
+      </div>
+      <h3>1. On the laptop (once, at its keyboard)</h3>
+      <p>Fetch and run <a href="#downloads"><code>bootstrap-remote.sh</code></a> from this site:</p>
+<pre><code>wget __SITE__/scripts/bootstrap-remote.sh
+bash bootstrap-remote.sh</code></pre>
+      <p>It installs the SSH server, opens SSH in the firewall, installs Tailscale and runs <code>tailscale up</code>. A sign-in URL appears — open it and sign in with the same account. When it finishes it prints the exact <code>ssh …</code> line, with the <code>100.x.x.x</code> address.</p>
+      <p><em>Prefer to type it by hand?</em></p>
+<pre><code>sudo apt update &amp;&amp; sudo apt install -y openssh-server ufw curl
+sudo ufw allow OpenSSH
+sudo systemctl enable --now ssh
+curl -fsSL https://tailscale.com/install.sh -o /tmp/ts.sh &amp;&amp; sh /tmp/ts.sh
+sudo systemctl enable --now tailscaled
+sudo tailscale up          # opens a sign-in URL
+tailscale ip -4            # the 100.x.x.x address to connect to</code></pre>
+      <h3>2. From the admin PC (Windows PowerShell)</h3>
+<pre><code>ssh hkvskvsk@100.x.x.x</code></pre>
+      <h3>3. Copy a script over and run it</h3>
+      <p>In a <em>local</em> PowerShell window, copy the script across; then run it inside the SSH session:</p>
+<pre><code>scp post-install-essentials.sh hkvskvsk@100.x.x.x:~/
+# then, in the SSH window:
+chmod +x post-install-essentials.sh
+./post-install-essentials.sh --step</code></pre>
+      <div class="callout ok">
+        <strong>No lock-out, survives reboot</strong>
+        <p>The firewall stage allows SSH before enabling, and both <code>ssh</code> and <code>tailscaled</code> start at boot — so after any restart the laptop rejoins the tailnet and you reconnect with no one at the keyboard. (Exception: a LUKS-encrypted disk needs its passphrase typed at boot first.)</p>
+      </div>
+    </section>
+
+    <!-- ===== Update ===== -->
+    <section class="step" id="update">
+      <h2 data-toc="Update the system">Update the system <span class="badge essential">Essential</span> <span class="badge new">Added</span></h2>
+      <p>Always do this first. Installing drivers or software on top of outdated packages causes most early problems.</p>
+<pre><code>sudo apt update &amp;&amp; sudo apt full-upgrade -y</code></pre>
+      <p>If a new kernel was installed, reboot before continuing:</p>
+<pre><code>[ -f /var/run/reboot-required ] &amp;&amp; echo "Reboot needed" || echo "No reboot needed"
+sudo reboot</code></pre>
+    </section>
+
+    <!-- ===== Drivers ===== -->
+    <section class="step" id="drivers">
+      <h2 data-toc="Drivers &amp; firmware">Drivers &amp; firmware <span class="badge hw">Real hardware</span></h2>
+      <h3>Proprietary drivers (NVIDIA GPU, some Wi-Fi cards)</h3>
+      <p>List the drivers Ubuntu recommends for your hardware:</p>
+<pre><code>sudo ubuntu-drivers devices</code></pre>
+      <p>Let Ubuntu install the recommended ones, then reboot:</p>
+<pre><code>sudo ubuntu-drivers install
+sudo reboot</code></pre>
+      <h3>Firmware updates <span class="badge new">Added</span></h3>
+      <p>Installs BIOS/UEFI, SSD and dock firmware updates from vendors through LVFS (on supported hardware).</p>
+<pre><code>sudo apt install fwupd -y
+sudo fwupdmgr refresh
+sudo fwupdmgr get-updates
+sudo fwupdmgr update</code></pre>
+      <div class="callout">
+        <strong>Running in VirtualBox?</strong>
+        <p>Skip everything above. Install Guest Additions instead, for shared clipboard, auto-resize and better graphics:</p>
+      </div>
+<pre><code>sudo apt install build-essential dkms linux-headers-$(uname -r) -y
+# VirtualBox menu: Devices → Insert Guest Additions CD image…, then:
+sudo sh /media/$USER/VBox_GAs_*/VBoxLinuxAdditions.run
+sudo reboot</code></pre>
+    </section>
+
+    <!-- ===== Codecs ===== -->
+    <section class="step" id="codecs">
+      <h2 data-toc="Media codecs">Media codecs <span class="badge essential">Essential</span></h2>
+      <p>Adds MP3, H.264/H.265 and other formats, plus Microsoft core fonts. (<code>lubuntu-restricted-extras</code> is the flavour-matched version of this package.)</p>
+<pre><code>sudo apt install lubuntu-restricted-extras -y</code></pre>
+      <div class="callout warn">
+        <strong>A licence screen will appear</strong>
+        <p>Press <kbd>Tab</kbd> to highlight <code>&lt;Ok&gt;</code>, press <kbd>Enter</kbd>, then choose <code>&lt;Yes&gt;</code>. The mouse does not work on this screen.</p>
+      </div>
+    </section>
+
+    <!-- ===== Flatpak ===== -->
+    <section class="step" id="flatpak">
+      <h2 data-toc="Flatpak &amp; Flathub">Flatpak &amp; Flathub <span class="badge essential">Essential</span></h2>
+      <p>Flathub has the newest versions of most desktop apps (for example Pika Backup), sandboxed and kept separate from the system.</p>
+<pre><code>sudo apt install flatpak -y
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo</code></pre>
+      <p><strong>Log out and back in</strong> (or reboot) so Flatpak apps appear in the application menu.</p>
+      <p>Lubuntu's software store is <strong>Discover</strong>. You can install Flatpaks from the command line with <code>flatpak install …</code>, or from Discover once Flathub is added.</p>
+    </section>
+
+    <!-- ===== Tools ===== -->
+    <section class="step" id="tools">
+      <h2 data-toc="Essential tools">Essential tools &amp; build packages <span class="badge essential">Essential</span></h2>
+      <p>Compilers, Git, archive tools, system monitors and AppImage support in one command. This is a corrected version of the list in the original notes (see <a href="#changes">changes</a>).</p>
+<pre><code>sudo apt install build-essential git curl wget ca-certificates gnupg vim nano zip unzip 7zip unrar cmake htop fastfetch duf ffmpeg python3-venv libfuse2t64 -y</code></pre>
+      <table>
+        <thead><tr><th>Package</th><th>What it's for</th></tr></thead>
+        <tbody>
+          <tr><td><code>build-essential</code></td><td>gcc, g++, make and libc headers (no need to list gcc/make separately)</td></tr>
+          <tr><td><code>7zip</code>, <code>unrar</code></td><td>.7z / .rar extraction (<code>7zip</code> replaces <code>p7zip-full</code>)</td></tr>
+          <tr><td><code>libfuse2t64</code></td><td>Lets most AppImages (e.g. LM Studio, Cursor) run</td></tr>
+          <tr><td><code>fastfetch</code>, <code>htop</code>, <code>duf</code></td><td>System info, process monitor, disk usage</td></tr>
+          <tr><td><code>python3-venv</code></td><td>Python virtual environments. Ubuntu blocks system-wide <code>pip install</code>, so use venvs or <code>uv</code>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== Fonts & input languages ===== -->
+    <section class="step" id="fonts">
+      <h2 data-toc="Fonts &amp; input languages">Fonts &amp; input languages <span class="badge essential">Essential</span></h2>
+      <p>Open-source fonts with full <strong>CJK</strong> (Japanese/Chinese/Korean), <strong>Tamil</strong> and emoji coverage. Without these, those scripts show as empty boxes (tofu):</p>
+<pre><code>sudo apt install fonts-noto fonts-noto-cjk fonts-noto-color-emoji fonts-lohit-tamil fonts-inter fonts-jetbrains-mono fonts-firacode fonts-liberation2 -y</code></pre>
+      <p>Check the Tamil font is present:</p>
+<pre><code>fc-list | grep -i tamil</code></pre>
+      <h3>Type Tamil with an English keyboard <span class="badge new">Added</span></h3>
+      <p>Yes — this works. It's called <em>phonetic</em> or <em>transliteration</em> input: you spell the sound and get the Tamil letters (typing <code>amma</code> → அம்மா). Install the input engine:</p>
+<pre><code>sudo apt install ibus ibus-m17n -y
+im-config -n ibus</code></pre>
+      <p><strong>Log out and back in</strong>, then run <code>ibus-setup</code> → <em>Input Method</em> tab → <strong>Add</strong> → Tamil → choose <strong>Tamil (itrans)</strong> for phonetic (or <em>Tamil99</em> for the native layout). Switch languages with <kbd>Super</kbd>+<kbd>Space</kbd>.</p>
+      <div class="callout">
+        <strong>Add the IBus panel</strong>
+        <p>So you can see which language is active: right-click the LXQt panel → <em>Configure Panel → Widgets</em> → add the <strong>Status Notifier</strong> widget (IBus shows its indicator there).</p>
+      </div>
+      <h3>Japanese input (Mozc, romaji)</h3>
+      <p>The script installs this. By hand it's <code>sudo apt install ibus-mozc -y</code>. After a re-login, add <em>Japanese → Mozc</em> in <code>ibus-setup</code>. Mozc takes <strong>romaji</strong> by default — type the sounds on your normal English keyboard (<code>nihongo</code> → 日本語) and press <kbd>Space</kbd> to convert to kanji, <kbd>Enter</kbd> to accept.</p>
+    </section>
+
+    <!-- ===== Terminal ===== -->
+    <section class="step" id="terminal">
+      <h2 data-toc="Terminal (Starship)">Customise the terminal (Starship) <span class="badge optional">Optional</span></h2>
+      <p>Lubuntu uses <strong>QTerminal</strong>. Starship works in any terminal and shows Git branch, Python version and more in the prompt.</p>
+      <h3>1. Install Starship</h3>
+      <p>Install from the Ubuntu repositories (signed and updated by apt):</p>
+<pre><code>sudo apt install starship -y</code></pre>
+      <h3>2. Enable it in Bash</h3>
+      <p>This adds the line to <code>~/.bashrc</code> only once, so it's safe to run again:</p>
+<pre><code>grep -qxF 'eval "$(starship init bash)"' ~/.bashrc || echo 'eval "$(starship init bash)"' &gt;&gt; ~/.bashrc
+source ~/.bashrc</code></pre>
+      <p><em>Manual alternative:</em> run <code>nano ~/.bashrc</code>, add the line at the end, save with <kbd>Ctrl</kbd>+<kbd>O</kbd> then <kbd>Enter</kbd>, and exit with <kbd>Ctrl</kbd>+<kbd>X</kbd>.</p>
+      <h3>3. Fix missing icons</h3>
+      <p>Starship's default icons need a "Nerd Font". The easiest fix is the plain-text preset:</p>
+<pre><code>mkdir -p ~/.config
+starship preset plain-text-symbols -o ~/.config/starship.toml</code></pre>
+      <p>Then set the terminal font: QTerminal → right-click → <em>Preferences</em> → set the <strong>Font</strong> to <code>JetBrains Mono</code>.</p>
+      <h3>Fresh text editor</h3>
+      <p>A modern terminal editor and an alternative to nano (the script installs this for you). To do it by hand, download the installer, read it, then run it, rather than piping it straight into <code>sh</code>:</p>
+<pre><code>curl -fsSL -o /tmp/fresh-install.sh https://raw.githubusercontent.com/sinelaw/fresh/refs/heads/master/scripts/install.sh
+less /tmp/fresh-install.sh
+sh /tmp/fresh-install.sh</code></pre>
+    </section>
+
+    <!-- ===== Apps ===== -->
+    <section class="step" id="apps">
+      <h2 data-toc="Everyday apps">Everyday apps</h2>
+      <h3>VLC media player</h3>
+      <p>The script installs VLC automatically. By hand:</p>
+<pre><code>sudo apt install vlc -y</code></pre>
+      <h3>Flameshot (screenshots)</h3>
+      <p>Lubuntu already ships a screenshot tool (<em>ScreenGrab</em>) for quick full/window/region shots that save to a file or clipboard. Flameshot (installed by the script) adds on-screen <strong>annotation</strong> — arrows, boxes, blur, text — before you save or copy.</p>
+      <ul>
+        <li><strong>Take one:</strong> run <code>flameshot gui</code>, then drag to select a region.</li>
+        <li><strong>Clipboard only (no file):</strong> after selecting, press <kbd>Ctrl</kbd>+<kbd>C</kbd> (or the copy icon). Nothing is written to disk — paste straight into a chat, doc or image editor.</li>
+        <li><strong>Save to disk:</strong> press <kbd>Ctrl</kbd>+<kbd>S</kbd> (or the save icon) and pick a location.</li>
+      </ul>
+      <p>Put it on <kbd>PrintScreen</kbd>: Settings → <em>Keyboard → Application Shortcuts</em>. Clear the existing <kbd>PrintScreen</kbd> binding, then <strong>Add</strong> the command <code>flameshot gui</code> and press <kbd>PrintScreen</kbd> when prompted.</p>
+      <h3>Firefox settings</h3>
+      <ul>
+        <li><em>Settings → General</em>: tick <strong>Open previous windows and tabs</strong>.</li>
+        <li>Search settings for <strong>DRM</strong> and make sure <em>Play DRM-controlled content</em> is ticked. Netflix and Spotify need this.</li>
+      </ul>
+      <h3>Google Chrome</h3>
+      <p>Not installed by default — pass <code>--chrome</code> to the script, or install by hand. The official .deb also adds Google's repository, so Chrome updates with <code>apt</code>.</p>
+<pre><code>wget -P /tmp https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install /tmp/google-chrome-stable_current_amd64.deb -y</code></pre>
+      <h3>Chat &amp; meetings</h3>
+      <table>
+        <thead><tr><th>App</th><th>How on Linux</th></tr></thead>
+        <tbody>
+          <tr><td>Google Meet</td><td>Browser only. No install needed.</td></tr>
+          <tr><td>Zoom</td><td>Download the Ubuntu .deb from <code>zoom.us/download</code>, then <code>sudo apt install ./zoom_amd64.deb</code></td></tr>
+          <tr><td>WhatsApp</td><td>No official Linux app. Use <code>web.whatsapp.com</code> in the browser.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== Dev setup ===== -->
+    <section class="step" id="devsetup">
+      <h2 data-toc="Developer setup">Developer setup <span class="badge optional">Optional</span></h2>
+      <p>Deliberately <strong>not</strong> in the script — these are personal and some need your input. Run the ones you want by hand.</p>
+      <h3>Git identity</h3>
+<pre><code>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main</code></pre>
+      <h3>SSH key for GitHub</h3>
+      <p>Create a key (set a passphrase when asked), copy the public key, and add it under GitHub → <em>Settings → SSH and GPG keys</em>.</p>
+<pre><code>ssh-keygen -t ed25519 -C "you@example.com"
+cat ~/.ssh/id_ed25519.pub</code></pre>
+      <p>Test the connection:</p>
+<pre><code>ssh -T git@github.com</code></pre>
+      <h3>Python with uv</h3>
+      <p><code>uv</code> manages Python versions, virtual environments and locked dependencies.</p>
+<pre><code>curl -LsSf -o /tmp/uv-install.sh https://astral.sh/uv/install.sh
+less /tmp/uv-install.sh
+sh /tmp/uv-install.sh</code></pre>
+      <h3>VS Code / Cursor</h3>
+      <p>Download the <strong>.deb</strong> from <code>code.visualstudio.com</code> (or <code>cursor.com</code>), then install it so it gets updates through apt:</p>
+<pre><code>sudo apt install ~/Downloads/code_*_amd64.deb -y</code></pre>
+    </section>
+
+    <!-- ===== Security ===== -->
+    <section class="step" id="security">
+      <h2 data-toc="Firewall &amp; security">Firewall &amp; security <span class="badge essential">Essential</span> <span class="badge new">Added</span></h2>
+      <p>Ubuntu ships with the <code>ufw</code> firewall turned <strong>off</strong>. Turn it on so the machine blocks unsolicited incoming connections. <strong>Allow SSH first</strong> — otherwise enabling the firewall while you're connected over SSH locks you out at the next reconnect:</p>
+<pre><code>sudo apt install ufw -y
+sudo ufw allow OpenSSH
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw enable
+sudo ufw status verbose</code></pre>
+      <p>Security updates install automatically by default (<code>unattended-upgrades</code>). Leave that on.</p>
+    </section>
+
+    <!-- ===== Backups ===== -->
+    <section class="step" id="backups">
+      <h2 data-toc="Backups &amp; snapshots">Backups &amp; snapshots <span class="badge essential">Essential</span></h2>
+      <p>You need both tools, because they protect different things:</p>
+      <table>
+        <thead><tr><th>Tool</th><th>Protects</th><th>Use it when</th></tr></thead>
+        <tbody>
+          <tr><td>Timeshift</td><td>The <strong>system</strong> (excludes your home folder by default)</td><td>An update or tweak breaks the system, and you want to roll back</td></tr>
+          <tr><td>Pika Backup</td><td>Your <strong>personal files</strong> (Documents, Photos…)</td><td>A disk fails or you delete something</td></tr>
+        </tbody>
+      </table>
+      <h3>Timeshift</h3>
+<pre><code>sudo apt install timeshift -y</code></pre>
+      <p>Open <em>Timeshift</em> from the menu → choose <strong>RSYNC</strong> (for the default ext4 install) → set a daily schedule → <strong>Create</strong> your first snapshot now.</p>
+      <h3>Pika Backup</h3>
+      <p>Backs up to a USB drive or remote storage, with optional encryption. Needs Flathub (step above).</p>
+<pre><code>flatpak install -y flathub org.gnome.World.PikaBackup</code></pre>
+    </section>
+
+    <!-- ===== Battery ===== -->
+    <section class="step" id="battery">
+      <h2 data-toc="Battery life (laptops)">Battery life <span class="badge hw">Laptops only</span></h2>
+      <p>TLP tunes CPU, disk, USB and PCIe power saving. Skip this on desktops and VMs.</p>
+<pre><code>sudo apt install tlp tlp-rdw -y
+sudo systemctl enable --now tlp.service
+sudo tlp-stat -s</code></pre>
+      <div class="callout warn">
+        <strong>Note</strong>
+        <p>Installing TLP removes <code>power-profiles-daemon</code> if it's present, because the two conflict. Use only one power manager.</p>
+      </div>
+    </section>
+
+    <!-- ===== Desktop ===== -->
+    <section class="step" id="desktop">
+      <h2 data-toc="Desktop (LXQt)">Desktop (LXQt)</h2>
+      <p>Good news: LXQt already looks close to Windows out of the box — a <strong>bottom panel</strong>, a Start-style <strong>Fancy Menu</strong> at the left, and the clock/tray at the right. There's no taskbar plugin to install (that was an Xfce-only step). A few optional tweaks:</p>
+      <ul>
+        <li><strong>Panel:</strong> right-click it → <em>Configure Panel</em> to change size, position or the widgets on it.</li>
+        <li><strong>Theme / icons / fonts:</strong> <em>Preferences → LXQt Settings → Appearance</em> (LXQt themes use the Kvantum engine).</li>
+        <li><strong>Display scaling:</strong> <em>Preferences → Monitor Settings</em> if text is too small on a high-res screen.</li>
+        <li><strong>Touchpad:</strong> <em>Preferences → Input Devices</em> → enable tap-to-click and set scroll direction.</li>
+      </ul>
+      <div class="callout">
+        <strong>Closer Windows look (optional)</strong>
+        <p>For an even more Windows-like theme you can add a third-party Kvantum/LXQt theme. Those come from sites like GitHub, not apt — download, inspect, then apply via <em>LXQt Appearance</em>. Treat any third-party theme as untrusted until you've looked at it.</p>
+      </div>
+    </section>
+
+    <!-- ===== Downloads (keep last) ===== -->
+    <section class="step" id="downloads">
+      <h2 data-toc="Downloads">Downloads</h2>
+      <p>Scripts to run on the Lubuntu machine. Always read a script before you run it.</p>
+      <ul class="downloads">
+        <li>
+          <div>
+            <div class="file">bootstrap-remote.sh</div>
+            <p class="desc">Run first, at the laptop's keyboard. Installs SSH, opens it in the firewall, and sets up Tailscale so you can take over from your admin PC at a fixed <code>100.x.x.x</code> address (same on Wi-Fi or remote). Use <code>--no-tailscale</code> for LAN-only. Safe to re-run.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn" href="scripts/bootstrap-remote.sh" download>Download</a>
+            <a class="btn secondary" href="scripts/bootstrap-remote.sh" target="_blank" rel="noopener">View</a>
+          </div>
+        </li>
+        <!-- Add more scripts here: copy the <li> above and change the file name/description. -->
+      </ul>
+      <div class="callout">
+        <strong>post-install-essentials.sh is not hosted here</strong>
+        <p>The main setup script is kept in a separate <em>private</em> repository, not on this public page. Copy it to the machine from your admin PC instead (see <a href="#remote">Run it remotely</a>):</p>
+      </div>
+<pre><code># on your admin PC, after bootstrap-remote.sh has set up SSH:
+scp post-install-essentials.sh hkvskvsk@100.x.x.x:~/
+# then, in the SSH session on the machine:
+chmod +x post-install-essentials.sh
+./post-install-essentials.sh --step</code></pre>
+      <h3>Fetch and verify bootstrap-remote.sh</h3>
+      <p>This is the only script served from here (it has to be fetched at the keyboard before SSH exists):</p>
+<pre><code>cd ~
+wget __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+less bootstrap-remote.sh
+bash bootstrap-remote.sh</code></pre>
+      <p><a href="scripts/SHA256SUMS">SHA256SUMS</a> is regenerated automatically on every deploy.</p>
+    </section>
+
+    <!-- ===== Appendix: changes ===== -->
+    <section class="step appendix" id="changes">
+      <h2 data-toc="Changes from original notes">Changes from the original notes</h2>
+      <p>What was changed or removed from the source notes, and why.</p>
+      <table>
+        <thead><tr><th>Original</th><th>Status</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td><code>fstrim</code> in the apt list</td><td>Removed</td><td>Not a package. It's part of <code>util-linux</code>, and the weekly <code>fstrim.timer</code> is already on. It makes the whole command fail.</td></tr>
+          <tr><td><code>libfuse2</code></td><td>Renamed</td><td>It's <code>libfuse2t64</code> on 24.04+. The old name stops the whole command.</td></tr>
+          <tr><td><code>p7zip-full</code></td><td>Replaced</td><td>Now a transitional package. Install <code>7zip</code> directly.</td></tr>
+          <tr><td><code>gcc make</code></td><td>Removed</td><td>Already included in <code>build-essential</code>.</td></tr>
+          <tr><td><code>apt-transport-https</code>, <code>software-properties-common</code></td><td>Removed</td><td>HTTPS support is built into apt, and the other is preinstalled.</td></tr>
+          <tr><td><code>rar</code></td><td>Removed</td><td>Proprietary, and only needed to <em>create</em> .rar files. <code>unrar</code>/<code>7zip</code> can extract them.</td></tr>
+          <tr><td><code>python3-pip</code></td><td>Replaced</td><td>System-wide <code>pip install</code> is blocked on Ubuntu. Use <code>python3-venv</code> or <code>uv</code>.</td></tr>
+          <tr><td><code>nodejs npm openjdk-25-jdk android-tools-adb</code></td><td>Removed</td><td>Not needed for now. Add them back if you take up Node/Java/Android work.</td></tr>
+          <tr><td>fcitx5 for Japanese</td><td>Changed</td><td>Switched to IBus (<code>ibus-mozc</code>) so one input framework serves both Tamil and Japanese; mixing fcitx5 and IBus causes conflicts.</td></tr>
+          <tr><td><code>fonts-cantarell</code></td><td>Removed</td><td>GNOME's UI font. Not needed on LXQt.</td></tr>
+          <tr><td>Fresh editor (listed twice)</td><td>De-duplicated</td><td>Kept once, as optional.</td></tr>
+          <tr><td>Nala package manager</td><td>Removed</td><td>Optional front-end. Your notes never used it afterwards, and apt is fine. Install later if you like it.</td></tr>
+          <tr><td>Starship via <code>curl | sh</code></td><td>Changed</td><td>Installed from the Ubuntu repo instead (signed and auto-updated).</td></tr>
+          <tr><td>Ptyxis, GNOME Tweaks, Extension Manager, Blur My Shell, Ubuntu Settings → Dock</td><td>Removed</td><td>GNOME-only. Lubuntu uses LXQt, so see "Desktop (LXQt)" instead.</td></tr>
+          <tr><td>Desktop/terminal/codecs targets</td><td>Changed</td><td>Guide switched from Xubuntu (Xfce) to Lubuntu (LXQt): QTerminal, <code>lubuntu-restricted-extras</code>, SDDM login manager, no Docklike (LXQt is already Windows-like).</td></tr>
+          <tr><td><code>systemctl enable tlpsudo systemctl start tlp</code></td><td>Fixed</td><td>Two commands were merged. Replaced with <code>systemctl enable --now tlp.service</code>.</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd> in nano</td><td>Fixed</td><td>Typo for <kbd>Ctrl</kbd>+<kbd>O</kbd> (save).</td></tr>
+          <tr><td>Steam, Opencode, LM Studio (in source article)</td><td>Not included</td><td>Not in your notes. Add them if you want them.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== Appendix: sources ===== -->
+    <section class="step appendix" id="sources">
+      <h2 data-toc="Sources">Sources</h2>
+      <ul>
+        <li><a href="https://kskroyal.com/things-to-do-after-installing-ubuntu-26-04/" rel="noopener">Things to do after installing Ubuntu 26.04 (kskroyal.com)</a></li>
+        <li><a href="https://www.youtube.com/watch?v=3xIUBWTiOZs" rel="noopener">How to Install Ubuntu 26.04 LTS on VirtualBox (YouTube)</a></li>
+        <li><a href="https://www.youtube.com/watch?v=_CyR85VCnoc" rel="noopener">18 Things You Must Do After Installing Ubuntu 26.04 LTS (YouTube)</a></li>
+        <li><a href="https://lubuntu.me/downloads/" rel="noopener">Lubuntu downloads (official ISO)</a></li>
+        <li><a href="https://lubuntu.me/lubuntu-26-04-lts-released/" rel="noopener">Lubuntu 26.04 LTS release notes</a></li>
+        <li><a href="https://flathub.org/setup/Ubuntu" rel="noopener">Flathub setup for Ubuntu</a></li>
+      </ul>
+    </section>
+
+    <footer>v3 · Last updated 2026-12-05 · Lubuntu 26.04 LTS · Public guide. Contains no personal data or secrets.</footer>
+  </div>
+  </main>
+</div>
+</body>
+</html>
