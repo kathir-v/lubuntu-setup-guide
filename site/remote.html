@@ -22,9 +22,7 @@
     <section class="step" id="run">
       <h2>1. Copy &amp; run</h2>
       <p>Click <strong>Copy</strong>, then paste into a terminal (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>):</p>
-<pre data-label="run at the keyboard"><code>cd ~
-wget __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS && bash bootstrap-remote.sh</code></pre>
+<pre data-label="run at the keyboard"><code>cd ~ && rm -f bootstrap-remote.sh SHA256SUMS && wget -q __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && bash bootstrap-remote.sh</code></pre>
       <p>By default it prints a Tailscale <strong>sign-in URL</strong> — open that in a browser on your admin PC (already signed in to Tailscale) and approve. This machine needs no browser of its own, and the device is added permanently. When it finishes it prints the <code>ssh</code> and Remote Desktop address to use.</p>
     </section>
 

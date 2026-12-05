@@ -365,6 +365,7 @@ chmod +x post-install-essentials.sh
       <h3>Fetch and verify bootstrap-remote.sh</h3>
       <p>This is the only script served from here (it has to be fetched at the keyboard before SSH exists):</p>
 <pre><code>cd ~
+rm -f bootstrap-remote.sh SHA256SUMS
 wget __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 less bootstrap-remote.sh
