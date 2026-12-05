@@ -39,7 +39,7 @@ sudo -v || { echo "sudo is required."; exit 1; }
 
 echo "==> Installing packages"
 PKGS=(openssh-server ufw curl)
-(( WITH_XRDP )) && PKGS+=(xrdp)
+(( WITH_XRDP )) && PKGS+=(xrdp xorgxrdp)
 sudo apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${PKGS[@]}"
 
@@ -50,6 +50,9 @@ sudo systemctl enable --now ssh
 if (( WITH_XRDP )); then
   echo "==> Enabling Remote Desktop (xrdp)"
   sudo adduser xrdp ssl-cert 2>/dev/null || true   # lets xrdp read its TLS cert
+  # xrdp's Xorg backend must be allowed to start an X server as a non-console user,
+  # or sessions fail with "X server could not be started".
+  printf 'allowed_users=anybody\nneeds_root_rights=yes\n' | sudo tee /etc/X11/Xwrapper.config >/dev/null
   sudo systemctl enable --now xrdp
 fi
 

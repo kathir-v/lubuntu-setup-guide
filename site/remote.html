@@ -20,20 +20,26 @@
     </header>
 
     <section class="step" id="run">
-      <h2>1. Copy &amp; run</h2>
+      <h2>Copy &amp; run</h2>
       <p>Click <strong>Copy</strong>, then paste into a terminal (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>):</p>
 <pre data-label="run at the keyboard"><code>cd ~ && rm -f bootstrap-remote.sh SHA256SUMS && wget -q __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && bash bootstrap-remote.sh</code></pre>
       <p>By default it prints a Tailscale <strong>sign-in URL</strong> — open that in a browser on your admin PC (already signed in to Tailscale) and approve. This machine needs no browser of its own, and the device is added permanently. When it finishes it prints the <code>ssh</code> and Remote Desktop address to use.</p>
     </section>
 
     <section class="step" id="unattended">
-      <h2>2. Register without a browser (optional)</h2>
+      <h2>Register without a browser (optional)</h2>
       <p>To join Tailscale automatically with an <strong>auth key</strong> instead of the browser sign-in, paste your key at this hidden prompt <em>first</em>, then run the command above. The key is typed by you here — it is <strong>never</strong> stored on this page.</p>
 <pre data-label="type your key (hidden)"><code>read -rsp 'Tailscale auth key: ' TS_AUTHKEY; export TS_AUTHKEY; echo</code></pre>
       <div class="callout warn">
         <strong>Keep the key secret</strong>
         <p>Use a single-use key from the Tailscale admin console and never paste it into a public page or commit it; revoke it if it leaks. For a machine you want to keep, make the key <strong>non-ephemeral</strong> (ephemeral nodes are auto-removed when offline), then "Disable key expiry" on the device afterwards. If you'd rather not handle a key at all, just press Enter for the sign-in URL and approve it from your admin PC.</p>
       </div>
+    </section>
+
+    <section class="step" id="logout">
+      <h2>Log out of the desktop (hand it over)</h2>
+      <p>When you're done, log out of the local desktop so the admin can take over by Remote Desktop — the same user can't be logged in at the screen and over RDP at the same time. Run:</p>
+<pre data-label="log out of the desktop"><code>lxqt-leave --logout</code></pre>
     </section>
 
     <footer><a href="index.html">Full setup guide</a> · <a href="scripts/bootstrap-remote.sh" target="_blank" rel="noopener">view the script</a></footer>
