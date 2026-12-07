@@ -53,6 +53,15 @@ if (( WITH_XRDP )); then
   # xrdp's Xorg backend must be allowed to start an X server as a non-console user,
   # or sessions fail with "X server could not be started".
   printf 'allowed_users=anybody\nneeds_root_rights=yes\n' | sudo tee /etc/X11/Xwrapper.config >/dev/null
+  # Remote Desktop starts the desktop via /etc/X11/Xsession without a session
+  # name, so it runs plain LXQt (no /etc/xdg/xdg-Lubuntu: black wallpaper, bare
+  # panel) and saves those settings. Name the session "Lubuntu" when none is set;
+  # Xsession.d/60x11-common_xdg_path then adds Lubuntu's defaults.
+  if [[ -f /usr/share/xsessions/Lubuntu.desktop ]]; then
+    printf '%s\n' '# Added by bootstrap-remote.sh: sessions without a name (Remote Desktop) start as Lubuntu.' \
+      'if [ -z "$DESKTOP_SESSION" ]; then DESKTOP_SESSION=Lubuntu; export DESKTOP_SESSION; fi' \
+      | sudo tee /etc/X11/Xsession.d/55lubuntu-default-session >/dev/null
+  fi
   sudo systemctl enable --now xrdp
 fi
 

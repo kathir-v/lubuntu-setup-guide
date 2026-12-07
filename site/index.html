@@ -61,7 +61,7 @@
       </table>
       <div class="callout ok">
         <strong>Fast path</strong>
-        <p>Almost everything below is bundled in <a href="#downloads"><code>post-install-essentials.sh</code></a>. Run it with <code>--step</code> to pause after each stage and check the result before moving on. Developer setup is the one part left out of the script (it's personal config).</p>
+        <p>Almost everything below is bundled in <a href="#downloads"><code>post-install-essentials.sh</code></a>. Run it as <code>bash post-install-essentials.sh --step --chrome</code>: <code>--step</code> pauses after each stage so you can check the result, <code>--chrome</code> also installs Google Chrome and makes it the system default browser. Developer setup is the one part left out of the script (it's personal config).</p>
       </div>
     </section>
 
@@ -87,13 +87,12 @@ sudo systemctl enable --now tailscaled
 sudo tailscale up          # opens a sign-in URL
 tailscale ip -4            # the 100.x.x.x address to connect to</code></pre>
       <h3>2. From the admin PC (Windows PowerShell)</h3>
-<pre><code>ssh hkvskvsk@100.x.x.x</code></pre>
+<pre><code>ssh sysmaint@100.x.x.x</code></pre>
       <h3>3. Copy a script over and run it</h3>
       <p>In a <em>local</em> PowerShell window, copy the script across; then run it inside the SSH session:</p>
-<pre><code>scp post-install-essentials.sh hkvskvsk@100.x.x.x:~/
+<pre><code>scp post-install-essentials.sh sysmaint@100.x.x.x:~/
 # then, in the SSH window:
-chmod +x post-install-essentials.sh
-./post-install-essentials.sh --step</code></pre>
+bash post-install-essentials.sh --step --chrome</code></pre>
       <div class="callout ok">
         <strong>No lock-out, survives reboot</strong>
         <p>The firewall stage allows SSH before enabling, and both <code>ssh</code> and <code>tailscaled</code> start at boot — so after any restart the laptop rejoins the tailnet and you reconnect with no one at the keyboard. (Exception: a LUKS-encrypted disk needs its passphrase typed at boot first.)</p>
@@ -358,10 +357,9 @@ sudo tlp-stat -s</code></pre>
         <p>The main setup script is kept in a separate <em>private</em> repository, not on this public page. Copy it to the machine from your admin PC instead (see <a href="#remote">Run it remotely</a>):</p>
       </div>
 <pre><code># on your admin PC, after bootstrap-remote.sh has set up SSH:
-scp post-install-essentials.sh hkvskvsk@100.x.x.x:~/
+scp post-install-essentials.sh sysmaint@100.x.x.x:~/
 # then, in the SSH session on the machine:
-chmod +x post-install-essentials.sh
-./post-install-essentials.sh --step</code></pre>
+bash post-install-essentials.sh --step --chrome</code></pre>
       <h3>Fetch and verify bootstrap-remote.sh</h3>
       <p>This is the only script served from here (it has to be fetched at the keyboard before SSH exists):</p>
 <pre><code>cd ~
