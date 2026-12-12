@@ -11,11 +11,15 @@ lubuntu-setup-guide/
 ├── .github/workflows/pages.yml   # lint scripts, generate checksums, deploy
 ├── site/                         # everything in here is published
 │   ├── index.html                # the guide (edit this)
+│   ├── remote.html               # remote-site page (tinyurl): USB files, install, bootstrap
 │   ├── assets/style.css
 │   ├── assets/app.js             # TOC, numbering, copy buttons
+│   ├── usb/                      # goes into the "site" folder on the USB stick (ADR-0010)
+│   │   ├── install.sh            # guided install from the stick (asks Wi-Fi name + passwords)
+│   │   ├── site.conf             # per-site settings, NO secrets (public: Wi-Fi name left blank)
+│   │   └── SHA256SUMS            # regenerated on every deploy
 │   └── scripts/
-│       ├── bootstrap-remote.sh       # run first, at the machine's keyboard
-│       ├── post-install-essentials.sh
+│       ├── bootstrap-remote.sh   # run first after install, at the machine's keyboard
 │       └── SHA256SUMS            # regenerated on every deploy
 └── README.md
 ```

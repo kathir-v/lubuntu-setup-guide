@@ -25,11 +25,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Lint shell scripts
-        run: shellcheck site/scripts/*.sh
+        run: shellcheck site/scripts/*.sh site/usb/*.sh
 
       - name: Generate checksums
-        working-directory: site/scripts
-        run: sha256sum *.sh > SHA256SUMS && cat SHA256SUMS
+        run: |
+          (cd site/scripts && sha256sum *.sh > SHA256SUMS && cat SHA256SUMS)
+          (cd site/usb && sha256sum install.sh site.conf > SHA256SUMS && cat SHA256SUMS)
 
       - uses: actions/configure-pages@v5
 

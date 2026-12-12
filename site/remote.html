@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
-  <meta name="description" content="One command to set up a fresh Lubuntu machine for remote access.">
-  <title>Set up this machine</title>
+  <meta name="description" content="Prepare the USB stick, install Lubuntu, and set up remote access.">
+  <title>Install and set up this machine</title>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/app.js" defer></script>
 </head>
@@ -15,13 +15,53 @@
   <div class="content">
 
     <header class="hero">
-      <h1>Set up this machine</h1>
-      <p>Run this at the keyboard of the freshly installed Lubuntu machine. It downloads the bootstrap script, checks it, and runs it — setting up SSH, Tailscale, Remote Desktop and the firewall so you can take over from your admin PC.</p>
+      <h1>Install and set up this machine</h1>
+      <p>Three parts: put two files on the Lubuntu USB stick (on any Windows PC), install Lubuntu from the stick, then run one command on the new system so the admin can take over remotely.</p>
     </header>
 
+    <section class="step" id="usb">
+      <h2>Put the install files on the USB stick</h2>
+      <p>On a Windows PC, with the Lubuntu USB stick plugged in:</p>
+      <ol>
+        <li>Open the USB drive in File Explorer and make a new folder named <code>site</code> (lower case) directly on the drive, not inside another folder.</li>
+        <li>Download both files below into that <code>site</code> folder: <strong>right-click</strong> each button, choose <strong>Save link as…</strong>, open the USB drive's <code>site</code> folder and click <strong>Save</strong>. If the browser asks whether to keep the file, choose <strong>Keep</strong>.</li>
+        <li>Check that the stick now shows <code>site\install.sh</code> and <code>site\site.conf</code>, then eject the stick safely.</li>
+      </ol>
+      <ul class="downloads">
+        <li>
+          <div>
+            <div class="file">install.sh</div>
+            <p class="desc">The guided installer. It asks only for the Wi-Fi network, the Wi-Fi password and the admin password, then starts the Lubuntu installer.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn" href="usb/install.sh" download="install.sh">Download</a>
+            <a class="btn secondary" href="usb/install.sh" target="_blank" rel="noopener">View</a>
+          </div>
+        </li>
+        <li>
+          <div>
+            <div class="file">site.conf</div>
+            <p class="desc">Settings for this computer (name, admin account, time zone, keyboard). No passwords. Don't change it unless the admin asks you to.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn" href="usb/site.conf" download="site.conf">Download</a>
+            <a class="btn secondary" href="usb/site.conf" target="_blank" rel="noopener">View</a>
+          </div>
+        </li>
+      </ul>
+      <p>Your admin can check the files with these <a href="usb/SHA256SUMS" target="_blank" rel="noopener">checksums</a>.</p>
+    </section>
+
+    <section class="step" id="install">
+      <h2>Install Lubuntu from the stick</h2>
+      <p>Start the laptop from the USB stick and choose <strong>Try Lubuntu</strong>. Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> to open a terminal and type:</p>
+<pre data-label="at the laptop, from the USB stick"><code>bash /cdrom/site/install.sh</code></pre>
+      <p>Answer its questions (Wi-Fi network: type the number from the list; then the Wi-Fi password and the admin password, which you should write down), type <code>ERASE</code> when asked, then click <strong>Next</strong> / <strong>Install</strong> / <strong>Restart now</strong> in the installer. Remove the stick when told to.</p>
+    </section>
+
     <section class="step" id="run">
-      <h2>Copy &amp; run</h2>
-      <p>Click <strong>Copy</strong>, then paste into a terminal (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>):</p>
+      <h2>Copy &amp; run on the new system</h2>
+      <p>After the restart, log in, open this page on the laptop, click <strong>Copy</strong>, then paste into a terminal (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>). It downloads the bootstrap script, checks it, and runs it: SSH, Tailscale, Remote Desktop and the firewall.</p>
 <pre data-label="run at the keyboard"><code>cd ~ && rm -f bootstrap-remote.sh SHA256SUMS && wget -q __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && bash bootstrap-remote.sh</code></pre>
       <p>By default it prints a Tailscale <strong>sign-in URL</strong> — open that in a browser on your admin PC (already signed in to Tailscale) and approve. This machine needs no browser of its own, and the device is added permanently. When it finishes it prints the <code>ssh</code> and Remote Desktop address to use.</p>
     </section>
