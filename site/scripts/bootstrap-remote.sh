@@ -58,6 +58,7 @@ if (( WITH_XRDP )); then
   # panel) and saves those settings. Name the session "Lubuntu" when none is set;
   # Xsession.d/60x11-common_xdg_path then adds Lubuntu's defaults.
   if [[ -f /usr/share/xsessions/Lubuntu.desktop ]]; then
+    # shellcheck disable=SC2016  # literal $DESKTOP_SESSION: expanded later by Xsession, not here
     printf '%s\n' '# Added by bootstrap-remote.sh: sessions without a name (Remote Desktop) start as Lubuntu.' \
       'if [ -z "$DESKTOP_SESSION" ]; then DESKTOP_SESSION=Lubuntu; export DESKTOP_SESSION; fi' \
       | sudo tee /etc/X11/Xsession.d/55lubuntu-default-session >/dev/null
