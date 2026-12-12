@@ -16,15 +16,48 @@
 
     <header class="hero">
       <h1>Install and set up this machine</h1>
-      <p>Three parts: put two files on the Lubuntu USB stick (on any Windows PC), install Lubuntu from the stick, then run one command on the new system so the admin can take over remotely.</p>
+      <p>This page guides you, the person at the laptop, through replacing the old system with Lubuntu. You make a USB stick on a Windows PC, install Lubuntu from it, and run one command so the admin can take over remotely. You only type the Wi-Fi details and one password; the admin does the rest.</p>
     </header>
+
+    <section class="step" id="prepare">
+      <h2>Before you start</h2>
+      <p>Please have the following ready:</p>
+      <ul>
+        <li><strong>A USB stick of 16 GB or more.</strong> Everything on it will be erased.</li>
+        <li><strong>A Windows PC with internet access</strong>, to download Lubuntu and Rufus and to write the USB stick.</li>
+        <li><strong>The two install files</strong> <code>install.sh</code> and <code>site.conf</code>, downloaded from this page (step 3).</li>
+        <li><strong>The Wi-Fi network name and password</strong> at the laptop's location.</li>
+        <li><strong>The laptop plugged into power</strong>, and a way to reach the admin (phone or messaging) during the setup.</li>
+      </ul>
+      <div class="callout danger">
+        <strong>Back up the old laptop first</strong>
+        <p>The installation erases the laptop's <strong>whole internal disk</strong>: Windows, programs and all files. Copy everything you want to keep (documents, photos, browser bookmarks, passwords) somewhere else before you begin. There is no undo.</p>
+      </div>
+    </section>
+
+    <section class="step" id="stick">
+      <h2>Make the Lubuntu USB stick</h2>
+      <ol class="steps-list">
+        <li>Download <strong>Lubuntu 26.04.1 LTS (Resolute Raccoon)</strong>: on <a href="https://lubuntu.me/downloads/" target="_blank" rel="noopener">lubuntu.me/downloads</a>, click <strong>Desktop 64-bit</strong>. The file is <code>lubuntu-26.04.1-desktop-amd64.iso</code> (several GB; it can take a while).</li>
+        <li>Download <strong>Rufus</strong>: on <a href="https://rufus.ie/downloads/" target="_blank" rel="noopener">rufus.ie/downloads</a>, click <code>rufus-4.16.exe</code> (or a newer version). It runs without installation.</li>
+        <li>Plug in the USB stick and start Rufus (answer <strong>Yes</strong> if Windows asks for permission).</li>
+        <li>Under <strong>Device</strong>, choose the USB stick. Check the size so you don't pick another drive.</li>
+        <li>Click <strong>SELECT</strong> and pick the Lubuntu <code>.iso</code> file you downloaded.</li>
+        <li>Make the other settings match the screenshot: <strong>Partition scheme GPT</strong>, <strong>Target system UEFI (non CSM)</strong>, <strong>File system Large FAT32</strong>, persistent partition size <strong>0</strong>. Leave everything else as it is.</li>
+        <li>Click <strong>START</strong>. If Rufus asks how to write the image, choose <strong>Write in ISO Image mode (Recommended)</strong>. Confirm the warning that the stick will be erased with <strong>OK</strong>.</li>
+        <li>Wait until the status bar says <strong>READY</strong> again, then click <strong>CLOSE</strong>. Keep the stick plugged in for the next step.</li>
+      </ol>
+      <figure class="shot">
+        <img src="assets/rufus-settings.png" width="475" height="586" alt="Rufus 4.16 settings: Device = the USB stick; Boot selection = lubuntu-26.04.1-desktop-amd64.iso; Persistent partition size 0 (No persistence); Partition scheme GPT; Target system UEFI (non CSM); Volume label Lubuntu 26.04.1 LTS amd64; File system Large FAT32 (Default); Cluster size 32 kilobytes (Default).">
+        <figcaption>Rufus settings to use (the drive letter and size of your stick will differ).</figcaption>
+      </figure>
+    </section>
 
     <section class="step" id="usb">
       <h2>Put the install files on the USB stick</h2>
-      <p>On a Windows PC, with the Lubuntu USB stick plugged in:</p>
-      <ol>
+      <ol class="steps-list">
         <li>Open the USB drive in File Explorer and make a new folder named <code>site</code> (lower case) directly on the drive, not inside another folder.</li>
-        <li>Download both files below into that <code>site</code> folder: <strong>right-click</strong> each button, choose <strong>Save link as…</strong>, open the USB drive's <code>site</code> folder and click <strong>Save</strong>. If the browser asks whether to keep the file, choose <strong>Keep</strong>.</li>
+        <li>Download both files below into that <code>site</code> folder: <strong>right-click</strong> each <strong>Download</strong> button, choose <strong>Save link as…</strong>, open the USB drive's <code>site</code> folder and click <strong>Save</strong>. If the browser asks whether to keep the file, choose <strong>Keep</strong>.</li>
         <li>Check that the stick now shows <code>site\install.sh</code> and <code>site\site.conf</code>, then eject the stick safely.</li>
       </ol>
       <ul class="downloads">
@@ -52,22 +85,68 @@
       <p>Your admin can check the files with these <a href="usb/SHA256SUMS" target="_blank" rel="noopener">checksums</a>.</p>
     </section>
 
+    <section class="step" id="check">
+      <h2>Start the laptop from the stick and run the check</h2>
+      <ol class="steps-list">
+        <li>Plug the stick into the laptop (power connected) and switch it on while pressing the <strong>boot-menu key</strong> (often <kbd>F12</kbd>; on some laptops <kbd>F9</kbd>, <kbd>F10</kbd> or <kbd>Esc</kbd>). Choose the USB stick.</li>
+        <li>In the Lubuntu menu choose <strong>Try or Install Lubuntu</strong>. When the desktop appears, <strong>don't</strong> click the "Install Lubuntu" icon, and don't connect to Wi-Fi by hand.</li>
+        <li>Open a terminal with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> and type this check. It only looks; it changes nothing:</li>
+      </ol>
+<pre data-label="at the laptop: check only"><code>bash /cdrom/site/install.sh --check; echo "Exit code: $?"</code></pre>
+      <p>Look for these lines in the output:</p>
+      <ul>
+        <li><code>[OK] Live session, calamares …</code></li>
+        <li>The settings: computer name, admin account <code>sysmaint</code>, time zone, keyboard. Wi-Fi network shows <em>(asked during the install)</em>.</li>
+        <li>A table of disks. The USB stick has <code>usb</code> in the TRAN column; it is <strong>not</strong> the one that will be erased.</li>
+        <li><code>[OK] Internal disk: /dev/…</code> followed by a model and a size, for example <code>/dev/sda  INTEL SSD…  238.5G</code> or <code>/dev/nvme0n1 … 476.9G</code>. This must be the <strong>laptop's own disk</strong> (its size, not the USB stick's).</li>
+        <li>At the end: <code>CHECK PASSED — nothing was changed.</code> and <code>Exit code: 0</code>.</li>
+      </ul>
+      <div class="callout warn">
+        <strong>Stop if anything looks different</strong>
+        <p>A red <code>[error]</code>, a different exit code, or an internal disk with the wrong size: take a photo of the screen and send it to the admin before going on.</p>
+      </div>
+    </section>
+
     <section class="step" id="install">
-      <h2>Install Lubuntu from the stick</h2>
-      <p>Start the laptop from the USB stick and choose <strong>Try Lubuntu</strong>. Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> to open a terminal and type:</p>
-<pre data-label="at the laptop, from the USB stick"><code>bash /cdrom/site/install.sh</code></pre>
-      <p>Answer its questions (Wi-Fi network: type the number from the list; then the Wi-Fi password and the admin password, which you should write down), type <code>ERASE</code> when asked, then click <strong>Next</strong> / <strong>Install</strong> / <strong>Restart now</strong> in the installer. Remove the stick when told to.</p>
+      <h2>Install Lubuntu</h2>
+      <p>In the same terminal, type:</p>
+<pre data-label="at the laptop: the real install"><code>bash /cdrom/site/install.sh</code></pre>
+      <ol class="steps-list">
+        <li><strong>Wi-Fi network:</strong> a numbered list of networks appears. Type the number of yours (or its exact name) and press <kbd>Enter</kbd>, then <kbd>y</kbd> to confirm.</li>
+        <li><strong>Wi-Fi password:</strong> type it (it is shown on screen) and confirm with <kbd>y</kbd>. The script tests it and says whether it is right.</li>
+        <li><strong>Password for <code>sysmaint</code></strong> (the admin account): type it, <strong>write it down</strong>, give it to the admin, and confirm with <kbd>y</kbd>. The screen is then cleared.</li>
+        <li>A red line shows the disk that will be erased. Type <code>ERASE</code> (capital letters) and press <kbd>Enter</kbd>.</li>
+        <li>A list of what to click appears, with the disk shown <strong>in yellow</strong>. Check once more that it is the laptop's internal disk, then press <kbd>Enter</kbd>. The installer window opens.</li>
+        <li>Click <strong>Next</strong> on each page (Welcome, Location, Keyboard, Customize). On <strong>Partitions</strong>, check the disk matches the yellow line and <strong>Erase disk</strong> is selected, then <strong>Next</strong>. On <strong>Summary</strong>, click <strong>Install</strong>, then <strong>Install now</strong>.</li>
+        <li>Wait while it installs (this can take 15–30 minutes or more on an older laptop).</li>
+        <li>When it says it is finished, tick <strong>Restart now</strong> and click <strong>Done</strong>.</li>
+        <li>When asked to remove the installation medium, unplug the USB stick and press <kbd>Enter</kbd>.</li>
+      </ol>
+    </section>
+
+    <section class="step" id="first-login">
+      <h2>First login</h2>
+      <ol class="steps-list">
+        <li>After the restart, wait about <strong>1 minute</strong> so background tasks can finish (the laptop connects to Wi-Fi by itself).</li>
+        <li>On the login screen, check that the session selector at the top says <strong>Lubuntu</strong>, then log in as <strong><code>sysmaint</code></strong> with the password you chose.</li>
+        <li>Wait about <strong>1 minute</strong> again before you start anything.</li>
+        <li>Open <strong>Firefox</strong> and go to <strong>tinyurl.com/remot2</strong> (this page), then continue with the next step.</li>
+      </ol>
     </section>
 
     <section class="step" id="run">
       <h2>Copy &amp; run on the new system</h2>
-      <p>After the restart, log in, open this page on the laptop, click <strong>Copy</strong>, then paste into a terminal (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>). It downloads the bootstrap script, checks it, and runs it: SSH, Tailscale, Remote Desktop and the firewall.</p>
-<pre data-label="run at the keyboard"><code>cd ~ && rm -f bootstrap-remote.sh SHA256SUMS && wget -q __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && bash bootstrap-remote.sh</code></pre>
-      <p>By default it prints a Tailscale <strong>sign-in URL</strong> — open that in a browser on your admin PC (already signed in to Tailscale) and approve. This machine needs no browser of its own, and the device is added permanently. When it finishes it prints the <code>ssh</code> and Remote Desktop address to use.</p>
+      <ol class="steps-list">
+        <li>Open a terminal with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.</li>
+        <li>Click <strong>Copy</strong> below, click in the terminal and paste with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.</li>
+        <li>Press <kbd>Enter</kbd>. If asked for a password, type the <code>sysmaint</code> password (nothing is shown while you type).</li>
+      </ol>
+<pre data-label="run at the keyboard"><code>cd ~ &amp;&amp; rm -f bootstrap-remote.sh SHA256SUMS &amp;&amp; wget -q __SITE__/scripts/bootstrap-remote.sh __SITE__/scripts/SHA256SUMS &amp;&amp; sha256sum --check --ignore-missing SHA256SUMS &amp;&amp; bash bootstrap-remote.sh</code></pre>
+      <p>The script downloads the bootstrap script, checks it, and sets up SSH, Tailscale, Remote Desktop and the firewall. It then prints a Tailscale <strong>sign-in URL</strong>: send it to the admin (a phone photo of the screen is fine) and wait. The admin approves it from their PC; the laptop needs no sign-in of its own. When it finishes it prints the <code>ssh</code> and Remote Desktop address to use.</p>
     </section>
 
     <section class="step" id="unattended">
-      <h2>Register without a browser (optional)</h2>
+      <h2>Register without a browser (optional, admin only)</h2>
       <p>To join Tailscale automatically with an <strong>auth key</strong> instead of the browser sign-in, paste your key at this hidden prompt <em>first</em>, then run the command above. The key is typed by you here — it is <strong>never</strong> stored on this page.</p>
 <pre data-label="type your key (hidden)"><code>read -rsp 'Tailscale auth key: ' TS_AUTHKEY; export TS_AUTHKEY; echo</code></pre>
       <div class="callout warn">
@@ -78,7 +157,7 @@
 
     <section class="step" id="logout">
       <h2>Log out of the desktop (hand it over)</h2>
-      <p>When you're done, log out of the local desktop so the admin can take over by Remote Desktop — the same user can't be logged in at the screen and over RDP at the same time. Run:</p>
+      <p>When the script has finished, log out of the local desktop so the admin can take over by Remote Desktop — the same user can't be logged in at the screen and over Remote Desktop at the same time. Run:</p>
 <pre data-label="log out of the desktop"><code>lxqt-leave --logout</code></pre>
     </section>
 
