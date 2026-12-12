@@ -63,7 +63,28 @@ if (( WITH_XRDP )); then
       'if [ -z "$DESKTOP_SESSION" ]; then DESKTOP_SESSION=Lubuntu; export DESKTOP_SESSION; fi' \
       | sudo tee /etc/X11/Xsession.d/55lubuntu-default-session >/dev/null
   fi
-  sudo systemctl enable --now xrdp
+  # The login box should offer only "Xorg" (the session type that works here);
+  # comment out Xvnc, vnc-any and neutrinordp-any (backup kept, safe to re-run).
+  if [[ -f /etc/xrdp/xrdp.ini ]]; then
+    sudo cp -p /etc/xrdp/xrdp.ini "/etc/xrdp/xrdp.ini.bak.$(date +%Y%m%d-%H%M%S)"
+    sudo python3 - /etc/xrdp/xrdp.ini <<'XRDP'
+import re, sys
+path = sys.argv[1]
+drop = {"Xvnc", "vnc-any", "neutrinordp-any"}
+out, cur = [], None
+for line in open(path, encoding="utf-8").read().splitlines():
+    s = line.strip()
+    m = re.fullmatch(r"\[([^\]]+)\]", s)
+    if m: cur = m.group(1)                       # a live (uncommented) section header
+    if cur in drop and s and not s.startswith(("#", ";")):
+        line = "#" + line
+    out.append(line)
+open(path, "w", encoding="utf-8").write("\n".join(out) + "\n")
+XRDP
+    grep -q '^\[Xorg\]' /etc/xrdp/xrdp.ini || echo "WARNING: no [Xorg] entry in /etc/xrdp/xrdp.ini; restore the .bak next to it"
+  fi
+  sudo systemctl enable xrdp
+  sudo systemctl restart xrdp
 fi
 
 if (( WITH_TS )); then
