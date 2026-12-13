@@ -92,18 +92,18 @@
         <li>In the Lubuntu menu choose <strong>Try or Install Lubuntu</strong>. When the desktop appears, <strong>don't</strong> click the "Install Lubuntu" icon, and don't connect to Wi-Fi by hand.</li>
         <li>Open a terminal with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> and type this check. It only looks; it changes nothing:</li>
       </ol>
-<pre data-label="at the laptop: check only"><code>bash /cdrom/site/install.sh --check; echo "Exit code: $?"</code></pre>
+<pre data-label="at the laptop: check only"><code>bash /cdrom/site/install.sh --check</code></pre>
       <p>Look for these lines in the output:</p>
       <ul>
         <li><code>[OK] Live session, calamares …</code></li>
         <li>The settings: computer name, admin account <code>sysmaint</code>, time zone, keyboard. Wi-Fi network shows <em>(asked during the install)</em>.</li>
         <li>A table of disks. The USB stick has <code>usb</code> in the TRAN column; it is <strong>not</strong> the one that will be erased.</li>
         <li><code>[OK] Internal disk: /dev/…</code> followed by a model and a size, for example <code>/dev/sda  INTEL SSD…  238.5G</code> or <code>/dev/nvme0n1 … 476.9G</code>. This must be the <strong>laptop's own disk</strong> (its size, not the USB stick's).</li>
-        <li>At the end: <code>CHECK PASSED — nothing was changed.</code> and <code>Exit code: 0</code>.</li>
+        <li>At the end: <code>CHECK PASSED — nothing was changed.</code> (highlighted).</li>
       </ul>
       <div class="callout warn">
         <strong>Stop if anything looks different</strong>
-        <p>A red <code>[error]</code>, a different exit code, or an internal disk with the wrong size: take a photo of the screen and send it to the admin before going on.</p>
+        <p>A red <code>[error]</code>, no <code>CHECK PASSED</code> line, or an internal disk with the wrong size: take a photo of the screen and send it to the admin before going on.</p>
       </div>
     </section>
 
